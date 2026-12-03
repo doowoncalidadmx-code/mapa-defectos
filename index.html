@@ -810,7 +810,9 @@ function buildPartSel(keep){const mach=$("inMach").value,proc=$("inProc").value;
   const groups=[];if(top.length)groups.push([t("inMach"),top.map(p=>[p,partLabel(p,true)])]);Object.keys(byModel).forEach(k=>groups.push([t("model")+" "+k,byModel[k]]));groups.push(["…",[["__other",t("otherPart")]]]);
   const known=keep&&(PART[keep]||keep==="__other");fillGrouped($("inPart"),[["",t("any")]],groups,known?keep:(keep?"__other":""),"");if(keep&&!known)$("inPartOther").value=keep;$("inPartOther").hidden=$("inPart").value!=="__other"}
 function curDet(){return $("inProc").value}
-function xtraPer(part,c){let any=0;for(const k in COMP){const e=COMP[k].find(x=>x[0]===c);if(!e)continue;const per=Math.max(1,Math.round(+e[2])||1);if(k===part||COMP[k].some(x=>x[0]===part))return per;if(!any)any=per}return any||1}
+/* clamp-plate: 2 only on BL7 Body; CL4 Body A / Cover take 1 */
+const XPER={"28174-02400":p=>p==="28112-BC100"?2:1};
+function xtraPer(part,c){if(XPER[c])return XPER[c](part);let any=0;for(const k in COMP){const e=COMP[k].find(x=>x[0]===c);if(!e)continue;const per=Math.max(1,Math.round(+e[2])||1);if(k===part||COMP[k].some(x=>x[0]===part))return per;if(!any)any=per}return any||1}
 function renderXtra(cs,q){const part=curPart();const inComp=new Set((cs||[]).map(c=>c[0]));
   const sug=[...(SIB[part]||[])].filter(c=>!inComp.has(c)&&!S.dxtra.has(c));const sb=$("xtraSug");sb.textContent="";
   if(sug.length){sb.appendChild(el("div","zhint",t("xtraSug")));sug.forEach(c=>{const b=el("button","sug","+ "+c+((PART[c]||{}).n?" "+PART[c].n:""));b.type="button";b.addEventListener("click",()=>{S.dxtra.set(c,xtraPer(part,c));renderComp()});sb.appendChild(b)})}
