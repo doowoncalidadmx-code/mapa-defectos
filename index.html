@@ -261,6 +261,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .bz-kpi div{background:var(--sunk);border-radius:10px;padding:8px 2px}
 .bz-kpi b{display:block;font-family:var(--mono);font-size:20px}
 .bz-kpi span{font-size:11px;color:var(--muted);font-weight:700}
+.bz-ngrow{display:flex;align-items:center;gap:8px;background:var(--sunk);border-radius:10px;padding:6px 10px;margin-top:6px;font-size:15px;font-weight:600}.bz-ngrow span{flex:1}.bz-ngrow button{min-height:32px;padding:2px 10px}
 .bz-rec{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
 .bz-rec .thumb{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none}
 .bz-rec .tx{flex:1;min-width:0;font-size:14px}
@@ -329,6 +330,8 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
           <div class="bz-f"><span class="lbl" id="bz_lOk"></span><div class="bz-ok"><span id="bzOkPct">–</span><b id="bzOk">–</b></div></div>
         </div>
         <div class="bz-f" style="margin-top:10px"><span class="lbl" id="bz_lDef"></span><div class="bz-qk" id="bzDef" style="margin:0"></div></div>
+        <div class="row2" style="margin-top:10px;justify-content:flex-start;gap:8px"><button type="button" id="bzAddNg"></button><span class="muted" id="bzNgSum"></span></div>
+        <div id="bzNgList"></div>
         <div class="bz-f" style="margin-top:10px"><label for="bzNote" id="bz_lNote"></label><input id="bzNote" autocomplete="off"></div>
         <div class="row2" style="margin-top:10px;justify-content:flex-start">
           <label class="filebtn" for="bzFile" id="bzPhotoBtn"></label><input id="bzFile" type="file" accept="image/*" capture="environment" hidden>
@@ -1215,11 +1218,11 @@ const BZT={es:{tab:"Brazing",shift:"Turno",mach:"Máquina de soldadura",pt:"Punt
   eMach:"용접기를 선택하세요",eProd:"생산수량은 1 이상",eNg:"NG가 생산수량보다 많을 수 없습니다",eNeg:"입력값 오류",saved:"저장됨",del:"삭제",delQ:"이 기록을 삭제할까요?",empty:"기록 없음",tot:"합계",pct:"OK율",choose:"선택",now:"현재",noPt:"–"}};
 const bt=k=>(BZT[lang]||BZT.es)[k];
 S.brz=S.brz||[];S.bday=dateStr(Date.now());S.bmach=lsGet("mapa-bz-mach",null);S.bphoto=null;
-function bzOf(r){const c=String(r.comp||"").split(":");return{pt:c[0]||"",ng:Math.max(0,+c[1]||0),def:c[2]||"",prod:Math.max(0,+r.qty||0),rw:Math.max(0,+r.lot||0)}}
+function bzOf(r){const rows=String(r.comp||"").split(";").map(x=>{const c=x.split(":");return{pt:c[0]||"",ng:Math.max(0,+c[1]||0),def:c[2]||""}}).filter(x=>x.pt||x.ng);const ng=rows.reduce((a,x)=>a+x.ng,0);return{rows,pt:(rows[0]||{}).pt||"",ng,def:(rows[0]||{}).def||"",prod:Math.max(0,+r.qty||0),rw:Math.max(0,+r.lot||0)}}
 function bzMachInfo(id){return BZ_M.find(m=>"W"+m.n===id)||{n:id,m:"",p:""}}
 function bzRowsOf(day){const a=dayStart(day),b=dayStart(addDays(day,1));return S.brz.filter(r=>+r.ts>=a&&+r.ts<b)}
 function bzVals(){const v=id=>{const x=$(id).value.trim();return x===""?null:Number(x)};return{prod:v("bzProd"),ng:v("bzNg"),rw:v("bzRw")}}
-function bzUpdOk(){const {prod,ng}=bzVals();if(prod>0&&ng!=null&&ng>=0&&ng<=prod){$("bzOk").textContent=prod-ng;$("bzOkPct").textContent=((prod-ng)/prod*100).toFixed(1)+"%"}else{$("bzOk").textContent="–";$("bzOkPct").textContent="–"}$("bzErr").textContent=""}
+function bzUpdOk(){let {prod,ng}=bzVals();ng=(ng||0)+((typeof bzNgTotal==="function")?bzNgTotal():0);if(prod>0&&ng!=null&&ng>=0&&ng<=prod){$("bzOk").textContent=prod-ng;$("bzOkPct").textContent=((prod-ng)/prod*100).toFixed(1)+"%"}else{$("bzOk").textContent="–";$("bzOkPct").textContent="–"}$("bzErr").textContent=""}
 function bzBuildForm(){const sh=$("bzShift");sh.textContent="";SHIFTS.forEach(o=>{const b=el("button",null,L(o));b.type="button";b.setAttribute("aria-pressed",String(S.dshift===o.id));b.addEventListener("click",()=>{S.dshift=o.id;pref("shift",o.id);bzBuildForm()});sh.appendChild(b)});
   const mc=$("bzMach");mc.textContent="";BZ_M.forEach(m=>{const id="W"+m.n;const b=el("button",null,"#"+m.n);b.type="button";b.appendChild(el("small",null,[m.m,m.p].filter(Boolean).join(" · ")||" "));b.setAttribute("aria-pressed",String(S.bmach===id));
     b.addEventListener("click",()=>{S.bmach=id;lsSet("mapa-bz-mach",id);if(m.p)$("bzPt").value=m.p;bzBuildForm()});mc.appendChild(b)});
@@ -1244,7 +1247,7 @@ function renderBrz(){
   if(keys.length){const tr=el("tr","tot");[bt("tot"),T.prod,T.prod-T.ng,T.ng,T.rw,pct(T.prod,T.ng)].forEach(v=>tr.appendChild(el("td",null,String(v))));tb.appendChild(tr)}
   else{const tr=el("tr");const td=el("td","muted",bt("empty"));td.colSpan=6;tr.appendChild(td);tb.appendChild(tr)}
   // points ranking
-  const pt={};const ms=[...new Set(rows.map(r=>bzModelOf(r)))];const mlt=ms.length>1;rows.forEach(r=>{const v=bzOf(r);if(v.pt){const k=(mlt?bzMLbl(bzModelOf(r))+" ":"")+v.pt;pt[k]=(pt[k]||0)+v.ng}});if(!rows.length)BZ_PTS.forEach(p=>pt[p]=0);
+  const pt={};const ms=[...new Set(rows.map(r=>bzModelOf(r)))];const mlt=ms.length>1;rows.forEach(r=>{bzOf(r).rows.forEach(x=>{if(x.pt&&x.ng){const k=(mlt?bzMLbl(bzModelOf(r))+" ":"")+x.pt;pt[k]=(pt[k]||0)+x.ng}})});if(!rows.length)BZ_PTS.forEach(p=>pt[p]=0);
   const rk=Object.entries(pt).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...rk.map(x=>x[1]));const bars=$("bzBars");bars.textContent="";
   rk.forEach(([p,n],i)=>{const r=el("div","bz-bar"+(i<3&&n>0?" top":""));r.appendChild(el("span",null,p+(T.ng&&n?" · "+Math.round(n/T.ng*100)+"%":"")));const w=el("div");const bar=el("i");bar.style.width=(n/mx*100)+"%";w.appendChild(bar);r.appendChild(w);r.appendChild(el("b",null,String(n)));bars.appendChild(r)});
   // list
@@ -1253,7 +1256,7 @@ function renderBrz(){
     if(r.photo||r.photoId){const im=el("img","thumb");im.referrerPolicy="no-referrer";Store.photoSrc(r).then(u=>{if(u)im.src=u}).catch(()=>{});im.addEventListener("click",()=>{const l=Store.photoLink(r);if(/^https?:/.test(l))window.open(l,"_blank")});row.appendChild(im)}
     const tx=el("div","tx");tx.appendChild(el("b",null,"#"+String(r.mach).replace(/^W/,"")+" "+bzMLbl(bzModelOf(r))+(v.pt?" · "+v.pt:"")));
     tx.appendChild(el("div","muted",timeStr(+r.ts)+" · "+shiftName(r.shift)+(r.oper?" · "+r.oper:"")+(r.worker?" · "+r.worker:"")));
-    tx.appendChild(el("div",null,bt("prod")+" "+v.prod+" · OK "+(v.prod-v.ng)+" · NG "+v.ng+(v.def?" ("+bzDefName(v.def)+")":"")+" · "+bt("rw")+" "+v.rw+(r.note?" · "+r.note:"")));row.appendChild(tx);
+    tx.appendChild(el("div",null,bt("prod")+" "+v.prod+" · OK "+(v.prod-v.ng)+" · NG "+v.ng+(v.rows.filter(x=>x.ng).length?" ("+v.rows.filter(x=>x.ng).map(x=>x.pt+" "+bzDefName(x.def)+" "+x.ng).join(", ")+")":"")+" · "+bt("rw")+" "+v.rw+(r.note?" · "+r.note:"")));row.appendChild(tx);
     if(canDel(r)){const d=el("button",null,bt("del"));d.type="button";d.addEventListener("click",async()=>{if(!confirm(bt("delQ")))return;await Store.remove(r.id,r);toast(bt("saved"))});row.appendChild(d)}
     box.appendChild(row)});
 }
@@ -1262,13 +1265,13 @@ $("bzFile").addEventListener("change",async e=>{const f=e.target.files&&e.target
 $("bzPhotoDel").addEventListener("click",()=>{S.bphoto=null;bzBuildForm()});
 $("bzDay").addEventListener("change",e=>{if(/^\d{4}-\d\d-\d\d$/.test(e.target.value)){S.bday=e.target.value;render()}});
 $("bzPrevDay").addEventListener("click",()=>{S.bday=addDays(S.bday,-1);render()});$("bzNextDay").addEventListener("click",()=>{S.bday=addDays(S.bday,1);render()});
-$("bzSave").addEventListener("click",async()=>{if(S.demo){toast(t("demoBanner"));return}const err=$("bzErr");const {prod,ng,rw}=bzVals();
+$("bzSave").addEventListener("click",async()=>{if(S.demo){toast(t("demoBanner"));return}const err=$("bzErr");const vv=bzVals();const prod=vv.prod,rw=vv.rw;const cur=vv.ng||0;if(cur>0){if(!$("bzPt").value||!S.bdef){err.textContent=bt("eNgRow");return}}const ngRows=S.bng.slice();if(cur>0)ngRows.push({pt:$("bzPt").value,def:S.bdef,ng:cur});const ng=ngRows.reduce((a,x)=>a+x.ng,0);
   if(!S.bmach){err.textContent=bt("eMach");return}if(!S.bmodel){err.textContent=bt("eModel");return}if(!$("bzPart").value){err.textContent=bt("ePart");return}if(!(prod>0)||!Number.isInteger(prod)){err.textContent=bt("eProd");return}
-  if(ng==null||ng<0||!Number.isInteger(ng)||(rw!=null&&(rw<0||!Number.isInteger(rw)))){err.textContent=bt("eNeg");return}if(ng>prod){err.textContent=bt("eNg");return}if(ng>0&&!$("bzPt").value){err.textContent=bt("ePt");return}if(ng>0&&!S.bdef){err.textContent=bt("eDef");return}
+  if(cur<0||!Number.isInteger(cur)||(rw!=null&&(rw<0||!Number.isInteger(rw)))){err.textContent=bt("eNeg");return}if(ng>prod){err.textContent=bt("eNg");return}
   const b=$("bzSave");b.disabled=true;try{const mi=bzMachInfo(S.bmach);const worker=$("bzWorker").value.trim();lsSet("mapa-bz-worker",worker);
     let photo="";if(S.bphoto){try{photo=await Store.savePhoto(S.bphoto)}catch(e){}}
-    await Store.add({ts:Date.now(),x:0,y:0,type:"brz",shift:S.dshift,proc:"brz",mach:S.bmach,part:S.bmodel||mi.m||"",qty:prod,lot:String(rw||0),worker,oper:$("bzPart").value,note:$("bzNote").value.trim(),comp:($("bzPt").value||"")+":"+ng+(ng>0&&S.bdef?":"+S.bdef:""),loc:"",photo});
-    ["bzProd","bzNg","bzRw","bzNote"].forEach(id=>$(id).value="");S.bphoto=null;S.bdef=null;S.bday=dateStr(Date.now());toast(bt("saved"));render()}
+    await Store.add({ts:Date.now(),x:0,y:0,type:"brz",shift:S.dshift,proc:"brz",mach:S.bmach,part:S.bmodel||mi.m||"",qty:prod,lot:String(rw||0),worker,oper:$("bzPart").value,note:$("bzNote").value.trim(),comp:ngRows.length?ngRows.map(x=>x.pt+":"+x.ng+":"+x.def).join(";"):":0",loc:"",photo});
+    ["bzProd","bzNg","bzRw","bzNote"].forEach(id=>$(id).value="");S.bphoto=null;S.bdef=null;S.bng=[];S.bday=dateStr(Date.now());toast(bt("saved"));render()}
   finally{b.disabled=false}});
 
 /* ----- Brazing: model field + PPT report by date/time window ----- */
@@ -1343,6 +1346,19 @@ const bzPN=(m,p,ko)=>{const o=(BZ_PN[m]||{})[p];return o?(ko===undefined?(lang==
 const _bzGuide=bzBuildGuide;bzBuildGuide=function(){_bzGuide();const C=BZ_CFG[S.bmodel];if(!C)return;const ps=$("bzPt"),cur=ps.value;
   [...ps.options].forEach(o=>{if(o.value&&bzPN(S.bmodel,o.value))o.textContent=o.value+" · Zona "+C.zone[o.value]+" · "+bzPN(S.bmodel,o.value)});
   const h=$("bzGuide").querySelector(".hint");if(h)h.textContent=cur?(cur+" · Zona "+C.zone[cur]+(bzPN(S.bmodel,cur)?" · "+bzPN(S.bmodel,cur):"")):bt("guide")};
+
+Object.assign(BZT.es,{addNg:"+ Agregar NG",ngList:"NG registrados",ngTot:"NG total",eNgRow:"Completa punto, tipo y cantidad NG"});
+Object.assign(BZT.ko,{addNg:"+ NG 추가",ngList:"등록된 NG",ngTot:"NG 합계",eNgRow:"포인트·유형·NG 수량을 입력하세요"});
+S.bng=[];
+function bzNgTotal(){return S.bng.reduce((a,x)=>a+x.ng,0)}
+function bzRenderNg(){$("bzAddNg").textContent=bt("addNg");const box=$("bzNgList");box.textContent="";
+  S.bng.forEach((x,i)=>{const r=el("div","bz-ngrow");r.appendChild(el("span",null,x.pt+(bzPN(S.bmodel,x.pt)?" · "+bzPN(S.bmodel,x.pt):"")+" · "+bzDefName(x.def)+" · NG "+x.ng));const d=el("button",null,"✕");d.type="button";d.addEventListener("click",()=>{S.bng.splice(i,1);bzRenderNg();bzUpdOk()});r.appendChild(d);box.appendChild(r)});
+  $("bzNgSum").textContent=S.bng.length?bt("ngTot")+": "+bzNgTotal():""}
+$("bzAddNg").addEventListener("click",()=>{const pt=$("bzPt").value,n=Number($("bzNg").value);const err=$("bzErr");
+  if(!pt||!S.bdef||!(n>0)||!Number.isInteger(n)){err.textContent=bt("eNgRow");return}
+  const ex=S.bng.find(x=>x.pt===pt&&x.def===S.bdef);if(ex)ex.ng+=n;else S.bng.push({pt,def:S.bdef,ng:n});
+  $("bzNg").value="";S.bdef=null;$("bzPt").value="";bzBuildForm();bzRenderNg();bzUpdOk()});
+const _bzForm5=bzBuildForm;bzBuildForm=function(){_bzForm5();bzRenderNg()};
 const _bzRender=renderBrz;renderBrz=function(){_bzRender();bzBuildRep()};
 $("bzMach").addEventListener("click",()=>{const mi=bzMachInfo(S.bmach);if(mi.m){const m=mi.m==="NX5a"?(S.bmodel&&S.bmodel.startsWith("NX5a")?S.bmodel:"NX5a-ICE"):mi.m;S.bmodel=m;lsSet("mapa-bz-model",m);if(m!=="NQ5a")$("bzPt").value="";bzBuildForm()}});
 ["bzRDay","bzRFrom","bzRTo"].forEach(id=>$(id).addEventListener("change",e=>{const v=e.target.value;if(!v)return;if(id==="bzRDay")S.rday=v;else if(id==="bzRFrom")S.rfrom=v;else S.rto=v;render()}));
@@ -1364,7 +1380,7 @@ async function bzPpt(){const rows=bzWinRows();if(!rows.length){toast(bt("noRows"
   const models=BZ_MODELS.filter(m=>allV.some(v=>v.m===m));
   for(const m of models){const C=BZ_CFG[m];const V=allV.filter(v=>v.m===m);const modelTxt=C.lbl;
     const prod=V.reduce((x,v)=>x+v.prod,0),ng=V.reduce((x,v)=>x+v.ng,0),ok=prod-ng;const pc=n=>ng?Math.round(n/ng*100)+"%":"0%";
-    const pt={};C.pts.forEach(p=>pt[p]=0);V.forEach(v=>{if(v.pt&&pt[v.pt]!=null)pt[v.pt]+=v.ng});const rk=C.pts.map(p=>[p,pt[p]]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+    const pt={};C.pts.forEach(p=>pt[p]=0);V.forEach(v=>v.rows.forEach(x=>{if(x.pt&&pt[x.pt]!=null)pt[x.pt]+=x.ng}));const rk=C.pts.map(p=>[p,pt[p]]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
     const top=new Set(rk.slice(0,3).filter(x=>x[1]>0).map(x=>x[0]));
     const s1=pres.addSlide();head(s1);
     s1.addTable([[c("Part Name",H()),c("Tube Ass’y  ("+modelTxt+")",{fontSize:13}),c("Inspector",H({fontSize:10})),c(workers,{fontSize:10}),c("Fecha",H({fontSize:10})),c(dmy,{fontSize:10})]],{x:.141,y:.738,w:10.505,colW:[1.3,3.3,1.05,2.55,1.0,1.305],rowH:.544});
@@ -1396,13 +1412,13 @@ async function bzPpt(){const rows=bzWinRows();if(!rows.length){toast(bt("noRows"
   const V=allV;const prod=V.reduce((x,v)=>x+v.prod,0),ng=V.reduce((x,v)=>x+v.ng,0),ok=prod-ng,rw=V.reduce((x,v)=>x+v.rw,0);const pc=q=>ng?Math.round(q/ng*100)+"%":"0%";
   const s2=pres.addSlide();head(s2);
   s2.addText("► Detalle por máquina de soldadura / 용접기별 상세",{x:.14,y:.75,w:10.5,h:.35,fontFace:F,fontSize:13,bold:true,color:"222222",margin:0});
-  const by={};V.forEach(v=>{const k=v.r.mach+"|"+v.m;const o=by[k]||(by[k]={mach:v.r.mach,model:bzMLbl(v.m),pts:new Set(),prod:0,ng:0,rw:0});o.prod+=v.prod;o.ng+=v.ng;o.rw+=v.rw;if(v.pt)o.pts.add(v.pt)});
+  const by={};V.forEach(v=>{const k=v.r.mach+"|"+v.m;const o=by[k]||(by[k]={mach:v.r.mach,model:bzMLbl(v.m),pts:new Set(),prod:0,ng:0,rw:0});o.prod+=v.prod;o.ng+=v.ng;o.rw+=v.rw;v.rows.forEach(x=>{if(x.pt&&x.ng)o.pts.add(x.pt)})});
   const ks=Object.values(by).sort((a,b)=>(bzMachInfo(a.mach).n||99)-(bzMachInfo(b.mach).n||99));const pctTxt=(p,q)=>p?((p-q)/p*100).toFixed(1)+"%":"-";
   const mt=[["Máquina / 용접기","Modelo / 모델","Punto / 포인트","Producción / 생산","OK","NG","Retrabajo / 리워크","% OK"].map(h=>c(h,H({fontSize:10})))];
   ks.forEach(o=>mt.push([c("#"+String(o.mach).replace(/^W/,"")),c(o.model),c([...o.pts].join(", ")||"-"),c(o.prod),c(o.prod-o.ng,{color:BLUE}),c(o.ng,{color:o.ng?RED:"222222",bold:!!o.ng}),c(o.rw),c(pctTxt(o.prod,o.ng))]));
   mt.push([c("Total",H()),c("",H()),c("",H()),c(prod,H()),c(ok,H({color:BLUE})),c(ng,H({color:RED})),c(rw,H()),c(pctTxt(prod,ng),H())]);
   s2.addTable(mt,{x:.14,y:1.15,w:10.5,colW:[1.3,1.2,1.3,1.5,1.0,1.0,1.6,1.6],rowH:.3});let yy=1.15+.3*mt.length+.12;
-  const dsum={};V.forEach(v=>{if(v.ng>0){const k=v.def||"-";dsum[k]=(dsum[k]||0)+v.ng}});const dk=Object.keys(dsum).sort((a,b)=>dsum[b]-dsum[a]);
+  const dsum={};V.forEach(v=>v.rows.forEach(x=>{if(x.ng>0){const k=x.def||"-";dsum[k]=(dsum[k]||0)+x.ng}}));const dk=Object.keys(dsum).sort((a,b)=>dsum[b]-dsum[a]);
   if(dk.length){const dn=k=>{const o=BZ_DEF.find(x=>x.id===k);return o?o.es+" / "+o.ko:k};s2.addTable([[c("NG / 불량유형",H({fontSize:10}))].concat(dk.map(k=>c(dn(k),H({fontSize:9})))),[c("pzs",{bold:true})].concat(dk.map(k=>c(dsum[k]+" ("+pc(dsum[k])+")",{color:RED,bold:true})))],
     {x:.14,y:yy,w:10.5,colW:[1.3].concat(Array(dk.length).fill(9.2/dk.length)),rowH:.3});yy+=.72}
   const ph=[];for(const v of V.filter(v=>v.ng>0&&(v.r.photo||v.r.photoId)).sort((a,b)=>b.ng-a.ng)){if(ph.length>=8)break;const d=await bzImgData(v.r);if(d)ph.push([d,v])}
@@ -1410,7 +1426,7 @@ async function bzPpt(){const rows=bzWinRows();if(!rows.length){toast(bt("noRows"
   if(!ph.length)s2.addText("-",{x:.14,y:py+.35,w:10.5,h:.4,fontFace:F,fontSize:12,color:"7F7F7F",align:"center"});
   const cw=2.55,chh=Math.max(.8,Math.min(1.75,(7.3-(py+.4))/2-.28));ph.forEach(([d,v],i)=>{const x=.14+(i%4)*(cw+.1),y=py+.4+Math.floor(i/4)*(chh+.32);
     s2.addImage({data:d,x,y,w:cw,h:chh,sizing:{type:"cover",w:cw,h:chh}});
-    s2.addText("#"+String(v.r.mach).replace(/^W/,"")+" "+bzMLbl(v.m)+" · "+(v.pt||"-")+" · NG "+v.ng+" · "+timeStr(+v.r.ts),{x,y:y+chh,w:cw,h:.26,fontFace:F,fontSize:9,bold:true,color:"222222",align:"center",margin:0})});
+    s2.addText("#"+String(v.r.mach).replace(/^W/,"")+" "+bzMLbl(v.m)+" · "+(v.rows.filter(x=>x.ng).map(x=>x.pt).join("/")||"-")+" · NG "+v.ng+" · "+timeStr(+v.r.ts),{x,y:y+chh,w:cw,h:.26,fontFace:F,fontSize:9,bold:true,color:"222222",align:"center",margin:0})});
   const blob=await pres.write({outputType:"blob"});const mtag=S.rmodel==="ALL"?"ALL":S.rmodel;
   await Store.saveFile("Brazing_"+S.rday.replace(/-/g,"")+"_"+range.replace(/[:–]/g,"")+"_"+mtag+".pptx",blob)}
   catch(e){console.error(e);toast(t("fileErr"))}finally{b.disabled=false}}
