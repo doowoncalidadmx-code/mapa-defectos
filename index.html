@@ -228,7 +228,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .bz-guide img{display:block;width:100%;height:auto}
 .bz-guide button{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:#595959;color:#fff;border:2px solid #fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .bz-guide button[aria-pressed="true"]{background:#C62828;width:42px;height:42px;font-size:18px;box-shadow:0 0 0 4px rgba(198,40,40,.3)}
-.bz-guide .hint{position:absolute;left:8px;bottom:6px;font-size:12px;font-weight:700;color:#5B6474;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px}
+.bz-guide .hint{position:absolute;left:8px;bottom:6px;right:8px;font-size:13px;font-weight:700;color:#5B6474;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px}
 
 .bz-rrow{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
 .bz-qk{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bz-qk button{min-height:38px;padding:6px 12px;font-size:14px}
@@ -1334,6 +1334,14 @@ function bzBuildGuide(){const g=$("bzGuide");const C=BZ_CFG[S.bmodel];const ps=$
     b.addEventListener("click",()=>{ps.value=p;bzBuildGuide()});g.appendChild(b)})}
 const _bzForm4=bzBuildForm;bzBuildForm=function(){_bzForm4();bzBuildGuide()};
 $("bzPt").addEventListener("change",bzBuildGuide);
+
+const BZ_PN={
+ "NX5a-ICE":{P1:["LIQ(Short)+이중관","LIQ (corto) + tubo doble"],P2:["LIQ(Long)+이중관","LIQ (largo) + tubo doble"],P3:["이중관","Tubo doble"],P4:["유니온+LIQ","Unión + LIQ"],P5:["고압 차지밸브","Válvula de carga alta"],P6:["저압 차지밸브","Válvula de carga baja"],P7:["머플러 크림핑 쪽","Mofle lado crimpado"],P8:["머플러 컴프 쪽","Mofle lado compresor"]},
+ "NX5a-HEV":{P1:["LIQ(Long)+이중관 (TXV 쪽)","LIQ (largo) + tubo doble (lado TXV)"],P2:["LIQ(Short)+이중관","LIQ (corto) + tubo doble"],P3:["저압 차지밸브","Válvula de carga baja"],P4:["이중관","Tubo doble"],P5:["LIQ(Long)+이중관","LIQ (largo) + tubo doble"],P6:["유니온+LIQ","Unión + LIQ"],P7:["고압 차지밸브","Válvula de carga alta"]}};
+const bzPN=(m,p,ko)=>{const o=(BZ_PN[m]||{})[p];return o?(ko===undefined?(lang==="ko"?o[0]:o[1]):(ko?o[0]:o[1])):""};
+const _bzGuide=bzBuildGuide;bzBuildGuide=function(){_bzGuide();const C=BZ_CFG[S.bmodel];if(!C)return;const ps=$("bzPt"),cur=ps.value;
+  [...ps.options].forEach(o=>{if(o.value&&bzPN(S.bmodel,o.value))o.textContent=o.value+" · Zona "+C.zone[o.value]+" · "+bzPN(S.bmodel,o.value)});
+  const h=$("bzGuide").querySelector(".hint");if(h)h.textContent=cur?(cur+" · Zona "+C.zone[cur]+(bzPN(S.bmodel,cur)?" · "+bzPN(S.bmodel,cur):"")):bt("guide")};
 const _bzRender=renderBrz;renderBrz=function(){_bzRender();bzBuildRep()};
 $("bzMach").addEventListener("click",()=>{const mi=bzMachInfo(S.bmach);if(mi.m){const m=mi.m==="NX5a"?(S.bmodel&&S.bmodel.startsWith("NX5a")?S.bmodel:"NX5a-ICE"):mi.m;S.bmodel=m;lsSet("mapa-bz-model",m);if(m!=="NQ5a")$("bzPt").value="";bzBuildForm()}});
 ["bzRDay","bzRFrom","bzRTo"].forEach(id=>$(id).addEventListener("change",e=>{const v=e.target.value;if(!v)return;if(id==="bzRDay")S.rday=v;else if(id==="bzRFrom")S.rfrom=v;else S.rto=v;render()}));
@@ -1367,7 +1375,7 @@ async function bzPpt(){const rows=bzWinRows();if(!rows.length){toast(bt("noRows"
     const n=rk.length,rh=(3.883-.33)/n;
     const rkRows=[[c("Área de fuga",H({fontSize:13})),c("Ranking",H({fontSize:13})),c("Cantidad",H({fontSize:13})),c("Fugas por punto  /  Leak by point",H({fontSize:13}))]];
     rk.forEach(([p,q],i)=>{const t3=i<3&&q>0,z=C.zone[p];const f=t3?{fill:{color:"F2F2F2"}}:{};const big=n>7?12:14;
-      const rc=c([{text:t3?"TOP "+(i+1):String(i+1),options:{fontSize:t3?big:11,bold:t3,color:t3?RED:"222222",breakLine:true}},{text:p+" · Zona "+z,options:{fontSize:8,color:"595959"}}],f);
+      const pn=bzPN(m,p,true);const rc=c([{text:t3?"TOP "+(i+1):String(i+1),options:{fontSize:t3?big:11,bold:t3,color:t3?RED:"222222",breakLine:true}},{text:p+" · Zona "+z,options:{fontSize:7.5,color:"595959",breakLine:!!pn}}].concat(pn?[{text:pn,options:{fontSize:7,color:"595959"}}]:[]),Object.assign({margin:[1,2,1,2]},f));
       const qc=c([{text:String(q),options:{fontSize:t3?big:11,bold:t3,color:t3?RED:"222222",breakLine:true}},{text:pc(q),options:{fontSize:8,color:"595959"}}],f);
       rkRows.push(i===0?[c("",{rowspan:n}),rc,qc,c("",{rowspan:n})]:[rc,qc])});
     s1.addTable(rkRows,{x:.132,y:3.41,w:10.453,colW:[4.21,1.0,1.0,4.243],rowH:[.33].concat(Array(n).fill(rh))});
