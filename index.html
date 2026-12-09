@@ -1337,7 +1337,7 @@ $("bzPt").addEventListener("change",bzBuildGuide);
 
 const BZ_PN={
  "NX5a-ICE":{P1:["LIQ(Short)+이중관","LIQ (corto) + tubo doble"],P2:["LIQ(Long)+이중관","LIQ (largo) + tubo doble"],P3:["이중관","Tubo doble"],P4:["유니온+LIQ","Unión + LIQ"],P5:["고압 차지밸브","Válvula de carga alta"],P6:["저압 차지밸브","Válvula de carga baja"],P7:["머플러 크림핑 쪽","Mofle lado crimpado"],P8:["머플러 컴프 쪽","Mofle lado compresor"]},
- "NX5a-HEV":{P1:["LIQ(Long)+이중관 (TXV 쪽)","LIQ (largo) + tubo doble (lado TXV)"],P2:["LIQ(Short)+이중관","LIQ (corto) + tubo doble"],P3:["저압 차지밸브","Válvula de carga baja"],P4:["이중관","Tubo doble"],P5:["LIQ(Long)+이중관","LIQ (largo) + tubo doble"],P6:["유니온+LIQ","Unión + LIQ"],P7:["고압 차지밸브","Válvula de carga alta"]}};
+ "NX5a-HEV":{P1:["이중관 TXV 사이드","Tubo doble lado TXV"],P2:["LIQ(Short)+이중관","LIQ (corto) + tubo doble"],P3:["저압 차지밸브","Válvula de carga baja"],P4:["이중관","Tubo doble"],P5:["이중관+LIQ(Long)","Tubo doble + LIQ (largo)"],P6:["유니온+LIQ","Unión + LIQ"],P7:["고압 차지밸브","Válvula de carga alta"]}};
 const bzPN=(m,p,ko)=>{const o=(BZ_PN[m]||{})[p];return o?(ko===undefined?(lang==="ko"?o[0]:o[1]):(ko?o[0]:o[1])):""};
 const _bzGuide=bzBuildGuide;bzBuildGuide=function(){_bzGuide();const C=BZ_CFG[S.bmodel];if(!C)return;const ps=$("bzPt"),cur=ps.value;
   [...ps.options].forEach(o=>{if(o.value&&bzPN(S.bmodel,o.value))o.textContent=o.value+" · Zona "+C.zone[o.value]+" · "+bzPN(S.bmodel,o.value)});
