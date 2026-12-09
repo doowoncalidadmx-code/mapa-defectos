@@ -62,7 +62,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .today .when{font-weight:700;font-size:18px}
 
 /* tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-shadow:0 -4px 16px rgba(10,20,50,.06)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-shadow:0 -4px 16px rgba(10,20,50,.06)}
 .tabbar button{border:0;border-radius:0;background:transparent;flex-direction:column;gap:2px;min-height:var(--tabh);font-size:12px;color:var(--muted);font-weight:600;padding:6px 2px}
 .tabbar button svg{width:24px;height:24px}
 .tabbar button[aria-current="page"]{color:var(--brand)}
@@ -222,6 +222,40 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .lightbox{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px}
 .lightbox img{max-width:100%;max-height:100%;border-radius:8px}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
+
+/* ===== Brazing tab ===== */
+.bz-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bz-chips button{flex-direction:column;gap:0;min-height:54px;padding:6px 4px;font-weight:700}
+.bz-chips button small{font-weight:500;font-size:12px;color:var(--muted)}
+.bz-chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.bz-chips button[aria-pressed="true"] small{color:#dfe6ff}
+.bz-shift{display:flex;gap:8px}.bz-shift button{flex:1}
+.bz-shift button[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:700}
+.bz-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bz-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bz-num{font-family:var(--mono);font-size:22px;text-align:center}
+.bz-ok{display:flex;align-items:center;justify-content:space-between;background:var(--sunk);border-radius:12px;padding:10px 14px;font-weight:700}
+.bz-ok b{font-family:var(--mono);font-size:22px}
+.bz-err{color:var(--red);font-size:14px;font-weight:600;min-height:20px}
+.bz-tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.bz-tbl th,.bz-tbl td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:center}
+.bz-tbl th{color:var(--muted);font-size:12px;font-weight:700}
+.bz-tbl td:first-child,.bz-tbl th:first-child{text-align:left}
+.bz-tbl tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.bz-ng{color:var(--F);font-weight:700}
+.bz-bar{display:grid;grid-template-columns:64px 1fr 40px;align-items:center;gap:8px;margin:5px 0;font-size:14px}
+.bz-bar i{display:block;height:16px;border-radius:4px;background:var(--S)}
+.bz-bar.top i{background:var(--F)}
+.bz-bar b{font-family:var(--mono);text-align:right}
+.bz-kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.bz-kpi div{background:var(--sunk);border-radius:10px;padding:8px 2px}
+.bz-kpi b{display:block;font-family:var(--mono);font-size:20px}
+.bz-kpi span{font-size:11px;color:var(--muted);font-weight:700}
+.bz-rec{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.bz-rec .thumb{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none}
+.bz-rec .tx{flex:1;min-width:0;font-size:14px}
+.bz-rec .tx b{font-size:15px}
+.bz-rec button{min-height:36px;padding:4px 10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -235,6 +269,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 
   <nav class="tabbar" id="tabbar" aria-label="Secciones">
     <button type="button" data-tab="reg"><span class="ind"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M12 7v5M9.5 9.5h5"/></svg><span id="tab_reg"></span></button>
+    <button type="button" data-tab="brz"><span class="ind"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.6.8-2.6 1.6-3.4C10 9 10.5 10 11 10c0-2.4.2-4.7 1-7z"/><path d="M4 21h16"/></svg><span id="tab_brz"></span></button>
     <button type="button" data-tab="map"><span class="ind"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span id="tab_map"></span></button>
     <button type="button" data-tab="list"><span class="ind"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span id="tab_list"></span></button>
     <button type="button" data-tab="more"><span class="ind"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/></svg><span id="tab_more"></span></button>
@@ -264,6 +299,37 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
         <h2 id="t_todayList"></h2>
         <div class="list" id="todayList"></div>
       </div>
+    </section>
+
+    <!-- BRAZING -->
+    <section class="view" id="view-brz" hidden>
+      <div class="card">
+        <div class="row2" style="margin-bottom:10px"><div class="today"><span class="when" id="bzWhen"></span><span class="muted" id="bzNow"></span></div></div>
+        <div class="bz-f" style="margin-bottom:10px"><span class="lbl" id="bz_lShift"></span><div class="bz-shift" id="bzShift"></div></div>
+        <div class="bz-f" style="margin-bottom:10px"><span class="lbl" id="bz_lMach"></span><div class="bz-chips" id="bzMach"></div></div>
+        <div class="bz-grid">
+          <div class="bz-f"><label for="bzPt" id="bz_lPt"></label><select id="bzPt"></select></div>
+          <div class="bz-f"><label for="bzWorker" id="bz_lWorker"></label><input id="bzWorker" list="bzWorkers" autocomplete="off"><datalist id="bzWorkers"></datalist></div>
+          <div class="bz-f"><label for="bzProd" id="bz_lProd"></label><input id="bzProd" class="bz-num" type="number" inputmode="numeric" min="1" step="1"></div>
+          <div class="bz-f"><label for="bzNg" id="bz_lNg"></label><input id="bzNg" class="bz-num" type="number" inputmode="numeric" min="0" step="1"></div>
+          <div class="bz-f"><label for="bzRw" id="bz_lRw"></label><input id="bzRw" class="bz-num" type="number" inputmode="numeric" min="0" step="1"></div>
+          <div class="bz-f"><span class="lbl" id="bz_lOk"></span><div class="bz-ok"><span id="bzOkPct">–</span><b id="bzOk">–</b></div></div>
+        </div>
+        <div class="bz-f" style="margin-top:10px"><label for="bzNote" id="bz_lNote"></label><input id="bzNote" autocomplete="off"></div>
+        <div class="row2" style="margin-top:10px;justify-content:flex-start">
+          <label class="filebtn" for="bzFile" id="bzPhotoBtn"></label><input id="bzFile" type="file" accept="image/*" capture="environment" hidden>
+          <img id="bzPrev" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:8px">
+          <button type="button" id="bzPhotoDel" hidden>✕</button>
+        </div>
+        <div class="bz-err" id="bzErr"></div>
+        <button type="button" class="primary" id="bzSave" style="width:100%;min-height:52px;font-size:17px"></button>
+      </div>
+      <div class="card">
+        <div class="dayrow"><button type="button" id="bzPrevDay" aria-label="-1">‹</button><input type="date" id="bzDay" aria-label="Día"><button type="button" id="bzNextDay" aria-label="+1">›</button></div>
+      </div>
+      <div class="card"><h2 id="bz_hSum"></h2><div class="bz-kpi" id="bzKpi"></div><div style="overflow-x:auto;margin-top:10px"><table class="bz-tbl" id="bzTbl"></table></div></div>
+      <div class="card"><h2 id="bz_hPt"></h2><div id="bzBars"></div></div>
+      <div class="card"><h2 id="bz_hList"></h2><div id="bzList"></div></div>
     </section>
 
     <!-- MAPA -->
@@ -602,7 +668,7 @@ function migXY(x,y){if(x>=1.5)return[x-2,y-2];const o=(CAT.zones0||[]).find(z=>x
   if(n){const rx=(x-o.r[0])/(o.r[2]-o.r[0]),ry=(y-o.r[1])/(o.r[3]-o.r[1]);return[+(n.r[0]+rx*(n.r[2]-n.r[0])).toFixed(4),+(n.r[1]+ry*(n.r[3]-n.r[1])).toFixed(4)]}
   return[+PW(x,KX).toFixed(4),+PW(y,KY).toFixed(4)]}
 function clean(v){const q=Math.round(+v.qty);const xy=migXY(+v.x,+v.y);return{id:String(v.id),x:xy[0],y:xy[1],type:String(v.type||"otro"),shift:String(v.shift||""),proc:String(v.proc||""),mach:String(v.mach||""),part:(c=>(CAT.calias||{})[c]||c)(String(v.part||"")),qty:q>0?q:1,lot:String(v.lot||""),worker:String(v.worker||""),oper:String(v.oper||""),note:String(v.note||""),photo:typeof v.photo==="string"&&/^[\w-]{6,64}$/.test(v.photo)?v.photo:"",ts:+v.ts||0,mine:!!v.mine,oproc:String(v.oproc||""),omach:String(v.omach||""),sync:!!v.sync,photoId:typeof v.photoId==="string"?v.photoId:"",by:String(v.by||""),comp:String(v.comp||"").slice(0,400),loc:locId(v.loc)}}
-function setRecords(list){S.records=list.map(clean).filter(r=>r.x>=0&&r.x<=1&&r.y>=0&&r.y<=1);render()}
+function setRecords(list){S.brz=list.filter(r=>r&&r.type==="brz");S.records=list.filter(r=>!r||r.type!=="brz").map(clean).filter(r=>r.x>=0&&r.x<=1&&r.y>=0&&r.y<=1);render()}
 
 function zoneAt(x,y){return CAT.zones.find(z=>x>=z.r[0]&&x<=z.r[2]&&y>=z.r[1]&&y<=z.r[3])||null}
 function zoneOfProc(p){return CAT.zones.find(z=>z.p===p)||null}
@@ -776,7 +842,7 @@ function renderAdm(){const on=isAdm();$("admStatus").textContent=on?t("admOnTxt"
 function renderMore(){renderAdm();const ae=document.activeElement&&document.activeElement.id;if(!["gsUrl","gsKey","gsName"].includes(ae)){const c=Store.cfg();$("gsUrl").value=c.url||"";$("gsKey").value=c.key||"";$("gsName").value=c.name||""}renderGs();const tg=(id,on)=>{const b=$(id);b.setAttribute("aria-pressed",String(on));b.textContent=on?t("on"):t("off")};tg("btnHist",S.hist);tg("btnPins",S.pins);tg("btnDemo",S.demo);
   $("storeInfo").textContent=S.records.length+" "+t("stored")+". "+t("storeInfo")}
 
-function render(){$$("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));["reg","map","list","more"].forEach(v=>$("view-"+v).hidden=S.tab!==v);
+function render(){$$("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));["reg","brz","map","list","more"].forEach(v=>$("view-"+v).hidden=S.tab!==v);if(S.tab==="brz"){renderBrz();return}
   $("demoBanner").hidden=!S.demo;$("memBanner").hidden=!S.mem;
   renderScope();
   if(S.tab==="reg")renderReg();
@@ -1119,7 +1185,74 @@ let rzT;window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(r
 $("layout").addEventListener("load",()=>render());$("layout2").addEventListener("load",()=>{if(S.tab==="map")render()});
 if(/^https?:$/.test(location.protocol)){const m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest";document.head.appendChild(m);
   if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
-applyLang();Store.init(setRecords);
+applyLang();
+/* ===== BRAZING TAB: production / OK / NG / rework per welding machine (synced as type "brz") ===== */
+const BZ_M=[{n:1,m:"NQ5a",p:"P4"},{n:2,m:"NQ5a",p:"P7"},{n:3,m:"NX5a",p:"P1"},{n:4,m:"",p:""},{n:5,m:"NX5a",p:"P5"},{n:6,m:"",p:""},{n:7,m:"",p:""},{n:8,m:"NX5a",p:"P3"},{n:9,m:"NX5a",p:"P2"}];
+const BZ_PTS=["P1","P2","P3","P4","P5","P6","P7"];
+const BZT={es:{tab:"Brazing",shift:"Turno",mach:"Máquina de soldadura",pt:"Punto de fuga",worker:"Inspector",prod:"Producción",ng:"NG",rw:"Retrabajo",ok:"OK (automático)",note:"Nota",photo:"Foto",chg:"Cambiar foto",save:"Guardar",sum:"Resumen del día",ptH:"NG por punto",list:"Registros",
+  eMach:"Selecciona la máquina",eProd:"Producción debe ser mayor a 0",eNg:"NG no puede ser mayor que la producción",eNeg:"Valores inválidos",saved:"Guardado",del:"Borrar",delQ:"¿Borrar este registro?",empty:"Sin registros",tot:"Total",pct:"% OK",choose:"Elegir",now:"Ahora",noPt:"–"},
+ ko:{tab:"브레이징",shift:"근무조",mach:"용접기",pt:"누설 포인트",worker:"검사자",prod:"생산수량",ng:"NG",rw:"리워크",ok:"OK (자동)",note:"메모",photo:"사진",chg:"사진 변경",save:"저장",sum:"일일 요약",ptH:"포인트별 NG",list:"기록",
+  eMach:"용접기를 선택하세요",eProd:"생산수량은 1 이상",eNg:"NG가 생산수량보다 많을 수 없습니다",eNeg:"입력값 오류",saved:"저장됨",del:"삭제",delQ:"이 기록을 삭제할까요?",empty:"기록 없음",tot:"합계",pct:"OK율",choose:"선택",now:"현재",noPt:"–"}};
+const bt=k=>(BZT[lang]||BZT.es)[k];
+S.brz=S.brz||[];S.bday=dateStr(Date.now());S.bmach=lsGet("mapa-bz-mach",null);S.bphoto=null;
+function bzOf(r){const c=String(r.comp||"").split(":");return{pt:c[0]||"",ng:Math.max(0,+c[1]||0),prod:Math.max(0,+r.qty||0),rw:Math.max(0,+r.lot||0)}}
+function bzMachInfo(id){return BZ_M.find(m=>"W"+m.n===id)||{n:id,m:"",p:""}}
+function bzRowsOf(day){const a=dayStart(day),b=dayStart(addDays(day,1));return S.brz.filter(r=>+r.ts>=a&&+r.ts<b)}
+function bzVals(){const v=id=>{const x=$(id).value.trim();return x===""?null:Number(x)};return{prod:v("bzProd"),ng:v("bzNg"),rw:v("bzRw")}}
+function bzUpdOk(){const {prod,ng}=bzVals();if(prod>0&&ng!=null&&ng>=0&&ng<=prod){$("bzOk").textContent=prod-ng;$("bzOkPct").textContent=((prod-ng)/prod*100).toFixed(1)+"%"}else{$("bzOk").textContent="–";$("bzOkPct").textContent="–"}$("bzErr").textContent=""}
+function bzBuildForm(){const sh=$("bzShift");sh.textContent="";SHIFTS.forEach(o=>{const b=el("button",null,L(o));b.type="button";b.setAttribute("aria-pressed",String(S.dshift===o.id));b.addEventListener("click",()=>{S.dshift=o.id;pref("shift",o.id);bzBuildForm()});sh.appendChild(b)});
+  const mc=$("bzMach");mc.textContent="";BZ_M.forEach(m=>{const id="W"+m.n;const b=el("button",null,"#"+m.n);b.type="button";b.appendChild(el("small",null,[m.m,m.p].filter(Boolean).join(" · ")||" "));b.setAttribute("aria-pressed",String(S.bmach===id));
+    b.addEventListener("click",()=>{S.bmach=id;lsSet("mapa-bz-mach",id);if(m.p)$("bzPt").value=m.p;bzBuildForm()});mc.appendChild(b)});
+  const ps=$("bzPt"),pv=ps.value||(S.bmach?bzMachInfo(S.bmach).p:"");fillSelect(ps,[["",bt("choose")]].concat(BZ_PTS.map(p=>[p,p])),pv,"");
+  const wl=$("bzWorkers");if(!wl.childElementCount){(CAT.auditors||[]).forEach(w=>{const o=document.createElement("option");o.value=w;wl.appendChild(o)})}
+  if(!$("bzWorker").value)$("bzWorker").value=lsGet("mapa-bz-worker","")||"";
+  $("bzPhotoBtn").textContent="📷 "+(S.bphoto?bt("chg"):bt("photo"));$("bzPhotoDel").hidden=!S.bphoto;$("bzPrev").hidden=!S.bphoto}
+function renderBrz(){
+  ["tab","shift","mach","pt","worker","prod","ng","rw","ok","note"].forEach(k=>{const e=$("bz_l"+k.charAt(0).toUpperCase()+k.slice(1));if(e)e.textContent=bt(k)});
+  $("bz_hSum").textContent=bt("sum");$("bz_hPt").textContent=bt("ptH");$("bz_hList").textContent=bt("list");$("bzSave").textContent=bt("save");
+  $("bzWhen").textContent=bt("tab");$("bzNow").textContent=dateStr(Date.now())+" "+timeStr(Date.now());
+  bzBuildForm();bzUpdOk();$("bzDay").value=S.bday;
+  const rows=bzRowsOf(S.bday).slice().sort((a,b)=>b.ts-a.ts);
+  // per machine table
+  const by={};rows.forEach(r=>{const v=bzOf(r),k=r.mach||"?";const o=by[k]||(by[k]={prod:0,ng:0,rw:0});o.prod+=v.prod;o.ng+=v.ng;o.rw+=v.rw});
+  const T={prod:0,ng:0,rw:0};Object.values(by).forEach(o=>{T.prod+=o.prod;T.ng+=o.ng;T.rw+=o.rw});
+  const pct=(p,n)=>p?((p-n)/p*100).toFixed(1)+"%":"–";
+  const kpi=$("bzKpi");kpi.textContent="";[[bt("prod"),T.prod],["OK",T.prod-T.ng],["NG",T.ng],[bt("rw"),T.rw],[bt("pct"),pct(T.prod,T.ng)]].forEach(([l,v])=>{const d=el("div");d.appendChild(el("b",null,String(v)));d.appendChild(el("span",null,l));kpi.appendChild(d)});
+  const tb=$("bzTbl");tb.textContent="";const hr=el("tr");[bt("mach"),bt("prod"),"OK","NG",bt("rw"),bt("pct")].forEach(h=>hr.appendChild(el("th",null,h)));tb.appendChild(hr);
+  const keys=Object.keys(by).sort((a,b)=>(bzMachInfo(a).n||99)-(bzMachInfo(b).n||99));
+  keys.forEach(k=>{const o=by[k],mi=bzMachInfo(k);const tr=el("tr");[("#"+String(k).replace(/^W/,""))+(mi.m?" "+mi.m:""),o.prod,o.prod-o.ng,o.ng,o.rw,pct(o.prod,o.ng)].forEach((v,i)=>{const td=el("td",i===3&&o.ng?"bz-ng":null,String(v));tr.appendChild(td)});tb.appendChild(tr)});
+  if(keys.length){const tr=el("tr","tot");[bt("tot"),T.prod,T.prod-T.ng,T.ng,T.rw,pct(T.prod,T.ng)].forEach(v=>tr.appendChild(el("td",null,String(v))));tb.appendChild(tr)}
+  else{const tr=el("tr");const td=el("td","muted",bt("empty"));td.colSpan=6;tr.appendChild(td);tb.appendChild(tr)}
+  // points ranking
+  const pt={};BZ_PTS.forEach(p=>pt[p]=0);rows.forEach(r=>{const v=bzOf(r);if(v.pt)pt[v.pt]=(pt[v.pt]||0)+v.ng});
+  const rk=Object.entries(pt).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...rk.map(x=>x[1]));const bars=$("bzBars");bars.textContent="";
+  rk.forEach(([p,n],i)=>{const r=el("div","bz-bar"+(i<3&&n>0?" top":""));r.appendChild(el("span",null,p+(T.ng&&n?" · "+Math.round(n/T.ng*100)+"%":"")));const w=el("div");const bar=el("i");bar.style.width=(n/mx*100)+"%";w.appendChild(bar);r.appendChild(w);r.appendChild(el("b",null,String(n)));bars.appendChild(r)});
+  // list
+  const box=$("bzList");box.textContent="";if(!rows.length)box.appendChild(el("div","empty",bt("empty")));
+  rows.forEach(r=>{const v=bzOf(r),mi=bzMachInfo(r.mach);const row=el("div","bz-rec");
+    if(r.photo||r.photoId){const im=el("img","thumb");im.referrerPolicy="no-referrer";Store.photoSrc(r).then(u=>{if(u)im.src=u}).catch(()=>{});im.addEventListener("click",()=>{const l=Store.photoLink(r);if(/^https?:/.test(l))window.open(l,"_blank")});row.appendChild(im)}
+    const tx=el("div","tx");tx.appendChild(el("b",null,"#"+String(r.mach).replace(/^W/,"")+(mi.m?" "+mi.m:"")+(v.pt?" · "+v.pt:"")));
+    tx.appendChild(el("div","muted",timeStr(+r.ts)+" · "+shiftName(r.shift)+(r.worker?" · "+r.worker:"")));
+    tx.appendChild(el("div",null,bt("prod")+" "+v.prod+" · OK "+(v.prod-v.ng)+" · NG "+v.ng+" · "+bt("rw")+" "+v.rw+(r.note?" · "+r.note:"")));row.appendChild(tx);
+    if(canDel(r)){const d=el("button",null,bt("del"));d.type="button";d.addEventListener("click",async()=>{if(!confirm(bt("delQ")))return;await Store.remove(r.id,r);toast(bt("saved"))});row.appendChild(d)}
+    box.appendChild(row)});
+}
+["bzProd","bzNg","bzRw"].forEach(id=>$(id).addEventListener("input",bzUpdOk));
+$("bzFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;try{S.bphoto=await shrink(f)}catch(err){S.bphoto=f}const p=$("bzPrev");if(p.src)URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(S.bphoto);bzBuildForm()});
+$("bzPhotoDel").addEventListener("click",()=>{S.bphoto=null;bzBuildForm()});
+$("bzDay").addEventListener("change",e=>{if(/^\d{4}-\d\d-\d\d$/.test(e.target.value)){S.bday=e.target.value;render()}});
+$("bzPrevDay").addEventListener("click",()=>{S.bday=addDays(S.bday,-1);render()});$("bzNextDay").addEventListener("click",()=>{S.bday=addDays(S.bday,1);render()});
+$("bzSave").addEventListener("click",async()=>{if(S.demo){toast(t("demoBanner"));return}const err=$("bzErr");const {prod,ng,rw}=bzVals();
+  if(!S.bmach){err.textContent=bt("eMach");return}if(!(prod>0)||!Number.isInteger(prod)){err.textContent=bt("eProd");return}
+  if(ng==null||ng<0||!Number.isInteger(ng)||(rw!=null&&(rw<0||!Number.isInteger(rw)))){err.textContent=bt("eNeg");return}if(ng>prod){err.textContent=bt("eNg");return}
+  const b=$("bzSave");b.disabled=true;try{const mi=bzMachInfo(S.bmach);const worker=$("bzWorker").value.trim();lsSet("mapa-bz-worker",worker);
+    let photo="";if(S.bphoto){try{photo=await Store.savePhoto(S.bphoto)}catch(e){}}
+    await Store.add({ts:Date.now(),x:0,y:0,type:"brz",shift:S.dshift,proc:"brz",mach:S.bmach,part:mi.m||"",qty:prod,lot:String(rw||0),worker,oper:"",note:$("bzNote").value.trim(),comp:($("bzPt").value||"")+":"+ng,loc:"",photo});
+    ["bzProd","bzNg","bzRw","bzNote"].forEach(id=>$(id).value="");S.bphoto=null;S.bday=dateStr(Date.now());toast(bt("saved"));render()}
+  finally{b.disabled=false}});
+(()=>{const al=applyLang;applyLang=function(){al.apply(this,arguments);const e=$("tab_brz");if(e)e.textContent=bt("tab")}})();{const e=$("tab_brz");if(e)e.textContent=bt("tab")}
+
+Store.init(setRecords);
 })();
 </script>
 </body>
