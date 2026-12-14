@@ -267,6 +267,42 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .bz-rec .tx{flex:1;min-width:0;font-size:14px}
 .bz-rec .tx b{font-size:15px}
 .bz-rec button{min-height:36px;padding:4px 10px;font-size:13px}
+
+/* ===== pick-or-type chips (PC + phone) ===== */
+.ci-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ci-chips[hidden]{display:none}
+.ci-chips button{min-height:36px;padding:4px 12px;font-size:14px;border-radius:999px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:26px}
+.ci-chips button small{font-size:11px;color:var(--muted);margin-left:6px;font-weight:500}
+.ci-chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.ci-chips button[aria-pressed="true"] small{color:#dfe6ff}
+.ci-chips .ci-more{background:var(--sunk);font-weight:700;color:var(--brand)}
+
+/* ===== brazing summary (종합) ===== */
+.bz-seg{display:flex;gap:6px;background:var(--sunk);border-radius:14px;padding:4px}
+.bz-seg button{flex:1;min-height:44px;border:0;background:transparent;font-weight:700;color:var(--muted)}
+.bz-seg button[aria-pressed="true"]{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#bzSumView,#bzInView{display:flex;flex-direction:column;gap:12px}
+#bzSumView[hidden],#bzInView[hidden]{display:none}
+.bz-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.bz-cards div{background:var(--sunk);border-radius:12px;padding:10px 8px;text-align:center;min-width:0}
+.bz-cards b{display:block;font-family:var(--mono);font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.bz-cards span{font-size:12px;color:var(--muted);font-weight:700}
+.bz-cards div.ng b{color:var(--F)}
+.bz-sub{font-size:13px;color:var(--muted);margin-top:8px}
+.bz-rrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bz-cmp{margin-top:10px;font-size:15px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--sunk)}
+.bz-cmp.good{color:#1B7F3B;background:#E6F4EA}
+.bz-cmp.bad{color:#C62828;background:#FDECEA}
+.bz-cmp.muted{color:var(--muted)}
+.bz-cmp:empty{display:none}
+.bz-svg{width:100%;height:auto;display:block}
+.bz-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px}
+.bz-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bz-sgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bz-sgrid>.card{min-width:0}
+#bzSumView .bz-bar{grid-template-columns:1fr 44px;row-gap:3px;margin:8px 0}#bzSumView .bz-bar span{grid-column:1/-1}
+td.good{color:#1B7F3B;font-weight:700}td.bad{color:#C62828;font-weight:700}
+@media (max-width:600px){.bz-sgrid{grid-template-columns:1fr}.bz-cards{grid-template-columns:1fr 1fr}.bz-cards b{font-size:20px}}
 </style>
 </head>
 <body>
@@ -314,16 +350,36 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 
     <!-- BRAZING -->
     <section class="view" id="view-brz" hidden>
+      <div class="bz-seg" id="bzSeg"><button type="button" data-v="sum" id="bzSegSum"></button><button type="button" data-v="in" id="bzSegIn"></button></div>
+      <div id="bzSumView">
+        <div class="card"><h2 id="bzs_hCum"></h2><div class="bz-cards" id="bzsCum"></div><div class="bz-sub" id="bzsCumSub"></div></div>
+        <div class="card"><h2 id="bzs_hRng"></h2>
+          <div class="bz-rrow2"><div class="bz-f"><label for="bzsFrom" id="bzs_lFrom"></label><input type="date" id="bzsFrom"></div><div class="bz-f"><label for="bzsTo" id="bzs_lTo"></label><input type="date" id="bzsTo"></div></div>
+          <div class="bz-qk" id="bzsQuick"></div>
+          <div class="bz-cards" id="bzsKpi"></div>
+          <div class="bz-cmp" id="bzsCmp"></div>
+        </div>
+        <div class="card"><h2 id="bzs_hTrend"></h2><div id="bzsTrend"></div><div class="bz-leg" id="bzsLeg"></div></div>
+        <div class="bz-sgrid">
+          <div class="card"><h2 id="bzs_hDef"></h2><div id="bzsDef"></div></div>
+          <div class="card"><h2 id="bzs_hPt"></h2><div id="bzsPt"></div></div>
+          <div class="card"><h2 id="bzs_hMach"></h2><div style="overflow-x:auto"><table class="bz-tbl" id="bzsMach"></table></div></div>
+          <div class="card"><h2 id="bzs_hWork"></h2><div style="overflow-x:auto"><table class="bz-tbl" id="bzsWork"></table></div></div>
+        </div>
+        <div class="card"><h2 id="bzs_hWk"></h2><div style="overflow-x:auto"><table class="bz-tbl" id="bzsWk"></table></div><div class="bz-cmp" id="bzsWkCmp"></div></div>
+        <div class="card"><h2 id="bzs_hMon"></h2><div style="overflow-x:auto"><table class="bz-tbl" id="bzsMon"></table></div></div>
+      </div>
+      <div id="bzInView" hidden>
       <div class="card">
         <div class="row2" style="margin-bottom:10px"><div class="today"><span class="when" id="bzWhen"></span><span class="muted" id="bzNow"></span></div></div>
         <div class="bz-f" style="margin-bottom:10px"><span class="lbl" id="bz_lShift"></span><div class="bz-shift" id="bzShift"></div></div>
         <div class="bz-f" style="margin-bottom:10px"><span class="lbl" id="bz_lMach"></span><div class="bz-chips" id="bzMach"></div></div>
         <div class="bz-f" style="margin-bottom:10px"><span class="lbl" id="bz_lModel"></span><div class="bz-shift" id="bzModel"></div></div>
-        <div class="bz-f" style="margin-bottom:10px"><label for="bzPart" id="bz_lPart"></label><select id="bzPart"></select></div>
+        <div class="bz-f" style="margin-bottom:10px"><label for="bzPartIn" id="bz_lPart"></label><input id="bzPartIn" autocomplete="off" autocapitalize="characters" maxlength="40"><select id="bzPart" hidden></select></div>
+        <div class="bz-f" style="margin-bottom:10px"><label for="bzWorker" id="bz_lWorker"></label><input id="bzWorker" list="bzWorkers" autocomplete="off" maxlength="60"><datalist id="bzWorkers"></datalist></div>
         <div class="bz-guide" id="bzGuide" hidden></div>
         <div class="bz-grid">
           <div class="bz-f"><label for="bzPt" id="bz_lPt"></label><select id="bzPt"></select></div>
-          <div class="bz-f"><label for="bzWorker" id="bz_lWorker"></label><input id="bzWorker" list="bzWorkers" autocomplete="off"><datalist id="bzWorkers"></datalist></div>
           <div class="bz-f"><label for="bzProd" id="bz_lProd"></label><input id="bzProd" class="bz-num" type="number" inputmode="numeric" min="1" step="1"></div>
           <div class="bz-f"><label for="bzNg" id="bz_lNg"></label><input id="bzNg" class="bz-num" type="number" inputmode="numeric" min="0" step="1"></div>
           <div class="bz-f"><label for="bzRw" id="bz_lRw"></label><input id="bzRw" class="bz-num" type="number" inputmode="numeric" min="0" step="1"></div>
@@ -353,6 +409,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
       <div class="card"><h2 id="bz_hSum"></h2><div class="bz-kpi" id="bzKpi"></div><div style="overflow-x:auto;margin-top:10px"><table class="bz-tbl" id="bzTbl"></table></div></div>
       <div class="card"><h2 id="bz_hPt"></h2><div id="bzBars"></div></div>
       <div class="card"><h2 id="bz_hList"></h2><div id="bzList"></div></div>
+      </div>
     </section>
 
     <!-- MAPA -->
@@ -1433,6 +1490,153 @@ async function bzPpt(){const rows=bzWinRows();if(!rows.length){toast(bt("noRows"
 $("bzPpt").addEventListener("click",bzPpt);
 
 (()=>{const al=applyLang;applyLang=function(){al.apply(this,arguments);const e=$("tab_brz");if(e)e.textContent=bt("tab")}})();{const e=$("tab_brz");if(e)e.textContent=bt("tab")}
+
+/* ===== 2026-12-11: pick-or-type chips · brazing summary (종합) · date range · trend ===== */
+Object.assign(BZT.es,{vSum:"Resumen",vIn:"Registro",more:"Ver más",less:"Ver menos",rng:"Periodo",rFromD:"Desde",rToD:"Hasta",d7:"7 días",d30:"30 días",d90:"90 días",dAll:"Todo",
+  cum:"Acumulado total",since:"Desde",to:"hasta",recsN:"Registros",pcs:"Producción (pzs)",ngRate:"% NG",okRate:"% OK",days:"días",
+  vsPrev:"vs. periodo anterior igual",noPrev:"Sin datos del periodo anterior",better:"mejor",worse:"peor",same:"sin cambio",basisR:"% NG",basisN:"NG",
+  trend:"Tendencia",trDay:"por día",trWeek:"por semana",ngCnt:"NG (pzs)",topDef:"Top 5 defectos",topPt:"Top puntos de fuga",machT:"Por máquina",workT:"Por inspector",
+  wk:"Últimos 7 días vs 7 días anteriores",last7:"Últimos 7 días",prev7:"7 días anteriores",chgD:"Cambio",month:"Totales por mes (todos los datos)",mon:"Mes",noDef:"Sin tipo",noData:"Sin datos en este periodo"});
+Object.assign(BZT.ko,{vSum:"종합",vIn:"입력",more:"더보기",less:"접기",rng:"기간",rFromD:"시작일",rToD:"종료일",d7:"최근 7일",d30:"30일",d90:"90일",dAll:"전체",
+  cum:"누적 합계 (전체 기간)",since:"",to:"~",recsN:"기록 수",pcs:"생산수량",ngRate:"불량률",okRate:"OK율",days:"일",
+  vsPrev:"이전 같은 기간 대비",noPrev:"이전 같은 기간 데이터 없음",better:"개선",worse:"악화",same:"변동 없음",basisR:"불량률",basisN:"NG 수량",
+  trend:"추세",trDay:"일별",trWeek:"주별",ngCnt:"NG 수량",topDef:"불량 유형 TOP 5",topPt:"누설 포인트 TOP",machT:"용접기별",workT:"검사자별",
+  wk:"최근 7일 vs 직전 7일",last7:"최근 7일",prev7:"직전 7일",chgD:"변화",month:"월별 합계 (전체 데이터)",mon:"월",noDef:"유형 미지정",noData:"이 기간 기록 없음"});
+
+/* ---------- chips: tap to pick, or type a new value (works the same on PC and phone) ---------- */
+const CHB={};
+function chipRecent(key){try{const a=JSON.parse(localStorage.getItem("mapa-chip-"+key)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function chipRemember(key,v){v=String(v||"").trim();if(!v)return;try{const a=chipRecent(key).filter(x=>x!==v);a.unshift(v);localStorage.setItem("mapa-chip-"+key,JSON.stringify(a.slice(0,30)))}catch(e){}}
+function freqOf(rows,f){const c={};(rows||[]).forEach(r=>{const v=String(f(r)||"").trim();if(v)c[v]=(c[v]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])}
+function chipOrder(key,...lists){const out=[],seen=new Set();[chipRecent(key)].concat(lists).forEach(l=>(l||[]).forEach(v=>{v=String(v||"").trim();if(v&&!seen.has(v)){seen.add(v);out.push(v)}}));return out}
+function setInp(inp,v){inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}))}
+/* cfg: key, anchor (box goes right after it), input (typing filters; may be null), vals(), label(v)->text|[text,sub], cur(), pick(v) */
+function chipBox(cfg){let box=CHB[cfg.key];
+  if(!box||!box.isConnected){box=el("div","ci-chips");box.setAttribute("role","group");cfg.anchor.insertAdjacentElement("afterend",box);CHB[cfg.key]=box;box._open=false;box._typed=false;
+    if(cfg.input)cfg.input.addEventListener("input",ev=>{if(ev.isTrusted)box._typed=true;chipDraw(box)})}
+  if(!cfg.input||document.activeElement!==cfg.input)box._typed=false;
+  box._cfg=cfg;chipDraw(box)}
+function chipDraw(box){const cfg=box._cfg;if(!cfg)return;box.textContent="";
+  const q=cfg.input?cfg.input.value.trim().toLowerCase():"";const cur=String(cfg.cur?cfg.cur():"").trim();
+  const lab=v=>{const l=cfg.label?cfg.label(v):v;return Array.isArray(l)?l:[l,""]};
+  let vals=cfg.vals();if(box._typed&&q)vals=vals.filter(v=>(v+" "+lab(v).join(" ")).toLowerCase().includes(q));
+  const MAX=12,show=box._open?vals:vals.slice(0,MAX);
+  show.forEach(v=>{const [m,s]=lab(v);const b=el("button",null,m);b.type="button";b.title=s?m+" — "+s:m;if(s)b.appendChild(el("small",null,s));b.setAttribute("aria-pressed",String(v===cur));
+    b.addEventListener("click",()=>{box._typed=false;cfg.pick(v);chipDraw(box)});box.appendChild(b)});
+  if(vals.length>MAX){const b=el("button","ci-more",box._open?bt("less"):bt("more")+" +"+(vals.length-MAX));b.type="button";b.addEventListener("click",()=>{box._open=!box._open;chipDraw(box)});box.appendChild(b)}
+  box.hidden=!vals.length}
+
+/* brazing: inspector */
+function bzWorkerChips(){const inp=$("bzWorker");chipBox({key:"bzw",anchor:inp,input:inp,vals:()=>chipOrder("bzw",freqOf(S.brz,r=>r.worker),CAT.auditors||[]),cur:()=>inp.value,pick:v=>setInp(inp,v)})}
+/* brazing: part number -> text input + chips (hidden select keeps the old save logic) */
+S.bpartIn=S.bpart||"";
+function bzEnsureOpt(v){const sel=$("bzPart");if(v&&![...sel.options].some(o=>o.value===v)){const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o)}sel.value=v||"";S.bpart=sel.value}
+const _bzPart0=bzBuildPart;bzBuildPart=function(){_bzPart0();const inp=$("bzPartIn");const list=bzParts(S.bmodel);let v=(S.bpartIn||"").trim();
+  if(v&&!list.some(p=>p.p===v)&&(CAT.prods||[]).some(p=>p.p===v)){v="";S.bpartIn=""} /* known part of another model: clear, like before */
+  bzEnsureOpt(v);if(document.activeElement!==inp)inp.value=v;
+  const mi=S.bmach?bzMachInfo(S.bmach):null;const freq=mi?((CAT.mpart||{})["Welding #"+mi.n]||[]):[];const PN={};list.forEach(p=>PN[p.p]=p);
+  chipBox({key:"bzp",anchor:inp,input:inp,
+    vals:()=>chipOrder("bzp-"+(S.bmodel||""),list.filter(p=>freq.includes(p.p)).map(p=>p.p),freqOf(S.brz.filter(r=>bzModelOf(r)===S.bmodel),r=>r.oper),list.map(p=>p.p)),
+    label:v=>{const p=PN[v];if(!p)return v;const n=String(p.n||"").split(" · ");return [v,n.length>2?n.slice(2).join(" · "):(p.n||"")]},
+    cur:()=>inp.value,pick:v=>setInp(inp,v)})};
+$("bzPartIn").addEventListener("input",e=>{S.bpartIn=e.target.value.trim();bzEnsureOpt(S.bpartIn)});
+const _bzForm6=bzBuildForm;bzBuildForm=function(){_bzForm6();bzWorkerChips()};
+$("bzSave").addEventListener("click",()=>{if($("bzErr").textContent)return;chipRemember("bzw",$("bzWorker").value);chipRemember("bzp-"+(S.bmodel||""),$("bzPartIn").value)});
+
+/* registro tab: operator, cause (were datalist = PC only) and inspector (select + other) */
+function regChips(){const op=$("inOper"),ca=$("inCause"),w=$("inWorker"),wo=$("inWorkerOther");
+  chipBox({key:"rop",anchor:op,input:op,vals:()=>chipOrder("rop",freqOf(S.records,r=>r.oper)),cur:()=>op.value,pick:v=>setInp(op,v)});
+  chipBox({key:"rca",anchor:ca,input:ca,vals:()=>chipOrder("rca",freqOf(S.records,r=>r.note)),cur:()=>ca.value,pick:v=>setInp(ca,v)});
+  const opts=()=>[...w.options].map(o=>o.value).filter(v=>v&&v!=="__other");
+  chipBox({key:"rwk",anchor:wo,input:wo,vals:()=>chipOrder("rwk",opts(),freqOf(S.records,r=>r.worker)),cur:()=>curWorker(),
+    pick:v=>{if(opts().includes(v)){w.value=v;wo.value=""}else{w.value="__other";wo.value=v}w.dispatchEvent(new Event("change",{bubbles:true}));wo.blur()}})}
+const _fillList0=fillList;fillList=function(id,vals){_fillList0(id,vals);if(id==="dlOper"||id==="dlCause")regChips()};
+const _bws0=buildWorkerSel;buildWorkerSel=function(){const r=_bws0.apply(this,arguments);regChips();return r};
+$("inWorker").addEventListener("change",()=>{if(CHB.rwk)chipDraw(CHB.rwk)});
+$("btnSave").addEventListener("click",()=>{chipRemember("rop",$("inOper").value);chipRemember("rca",$("inCause").value);chipRemember("rwk",curWorker())});
+
+/* ---------- brazing summary page ---------- */
+S.bzv="sum";S.bzq=(()=>{try{return localStorage.getItem("mapa-bz-rq")||"30"}catch(e){return "30"}})();S.bzf=null;S.bzt=null;
+function bzRangeSet(q){const today=dateStr(Date.now());S.bzq=q;try{localStorage.setItem("mapa-bz-rq",q)}catch(e){}
+  if(q==="all"){const ts=S.brz.map(r=>+r.ts).filter(x=>x>0);S.bzf=dateStr(ts.length?Math.min(...ts):Date.now());S.bzt=today}
+  else{S.bzf=addDays(today,-(+q-1));S.bzt=today}}
+const bzAgg=rows=>{const o={n:rows.length,prod:0,ng:0,rw:0};rows.forEach(r=>{const v=bzOf(r);o.prod+=v.prod;o.ng+=v.ng;o.rw+=v.rw});o.rate=o.prod?o.ng/o.prod*100:null;return o};
+const bzIn=(a,b)=>S.brz.filter(r=>+r.ts>=a&&+r.ts<b);
+const fmtN=n=>Number(n||0).toLocaleString("en-US");
+const fmtR=r=>r==null?"–":(r<1&&r>0?r.toFixed(2):r.toFixed(1))+"%";
+function bzCmp(cur,prev){if(!prev.n)return{t:bt("noPrev"),c:"muted"};
+  const useR=cur.rate!=null&&prev.rate!=null;const a=useR?cur.rate:cur.ng,b=useR?prev.rate:prev.ng;const basis=useR?bt("basisR"):bt("basisN");
+  if(b===0){if(a===0)return{t:basis+" ±0% · "+bt("same"),c:"muted"};return{t:basis+" 0 → "+(useR?fmtR(a):a)+" · "+bt("worse"),c:"bad"}}
+  const d=(a-b)/b*100;if(Math.abs(d)<0.05)return{t:basis+" ±0% · "+bt("same"),c:"muted"};
+  return{t:basis+" "+(d>0?"+":"")+d.toFixed(1)+"% · "+(d<0?bt("better"):bt("worse"))+"  ("+(useR?fmtR(b)+" → "+fmtR(a):b+" → "+a)+")",c:d<0?"good":"bad"}}
+function bzCards(box,items){box.textContent="";items.forEach(([l,v,cls])=>{const d=el("div",cls||null);d.appendChild(el("b",null,String(v)));d.appendChild(el("span",null,l));box.appendChild(d)})}
+function bzBars(box,arr,tot){box.textContent="";if(!arr.length){box.appendChild(el("div","empty",bt("noData")));return}const mx=Math.max(1,...arr.map(x=>x[1]));
+  arr.forEach(([p,n],i)=>{const r=el("div","bz-bar"+(i<3&&n>0?" top":""));r.appendChild(el("span",null,p+(tot&&n?" · "+Math.round(n/tot*100)+"%":"")));const w=el("div");const bar=el("i");bar.style.width=(n/mx*100)+"%";w.appendChild(bar);r.appendChild(w);r.appendChild(el("b",null,String(n)));box.appendChild(r)})}
+function bzTable(tb,head,rows,tot){tb.textContent="";const hr=el("tr");head.forEach(h=>hr.appendChild(el("th",null,h)));tb.appendChild(hr);
+  if(!rows.length){const tr=el("tr");const td=el("td","muted",bt("noData"));td.colSpan=head.length;tr.appendChild(td);tb.appendChild(tr);return}
+  rows.forEach(r=>{const tr=el("tr");r.forEach(c=>{const o=c&&typeof c==="object"?c:{v:c};tr.appendChild(el("td",o.c||null,String(o.v)))});tb.appendChild(tr)});
+  if(tot){const tr=el("tr","tot");tot.forEach(v=>tr.appendChild(el("td",null,String(v))));tb.appendChild(tr)}}
+function bzBuckets(f,t){const days=Math.round((dayStart(t)-dayStart(f))/864e5)+1;const out=[];const end=dayStart(addDays(t,1));
+  if(days<=14){for(let d=f;d<=t;d=addDays(d,1))out.push({a:dayStart(d),b:dayStart(addDays(d,1)),l:d.slice(5).replace("-","/")})}
+  else{const wd=(new Date(dayStart(f)).getDay()+6)%7;for(let s=addDays(f,-wd);s<=t;s=addDays(s,7))out.push({a:Math.max(dayStart(s),dayStart(f)),b:Math.min(dayStart(addDays(s,7)),end),l:s.slice(5).replace("-","/")})}
+  out.forEach(x=>Object.assign(x,bzAgg(bzIn(x.a,x.b))));return{daily:days<=14,b:out}}
+function bzTrendSvg(bk,W0){const W=Math.round(Math.max(300,Math.min(720,W0||640))),H=W<480?200:230,pl=34,pr=46,pt=12,pb=30,ih=H-pt-pb;const n=bk.length,cw=(W-pl-pr)/Math.max(1,n);
+  const ngMax=Math.max(4,Math.ceil(Math.max(...bk.map(x=>x.ng))/4)*4);const rs=bk.map(x=>x.rate).filter(x=>x!=null);const rMax=rs.length?(Math.max(...rs)*1.15||1):1;
+  const y1=v=>pt+ih*(1-v/ngMax),y2=v=>pt+ih*(1-v/rMax);let s='<svg viewBox="0 0 '+W+' '+H+'" class="bz-svg" role="img" aria-label="'+bt("trend")+'">';
+  for(let i=0;i<=4;i++){const y=pt+ih*i/4;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="#E3E6EC"/>';
+    s+='<text x="'+(pl-4)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8A93A3">'+Math.round(ngMax*(1-i/4))+'</text>';
+    if(rs.length)s+='<text x="'+(W-pr+4)+'" y="'+(y+4)+'" font-size="11" fill="#1F5BB5">'+(rMax*(1-i/4)).toFixed(rMax<2?2:1)+'%</text>'}
+  const step=Math.ceil(n/Math.max(3,Math.floor((W-pl-pr)/54)));
+  bk.forEach((x,i)=>{const bw=Math.max(2,Math.min(46,cw*.62)),bx=pl+i*cw+(cw-bw)/2,y=y1(x.ng);
+    s+='<rect x="'+bx.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(pt+ih-y).toFixed(1)+'" fill="#E57373" rx="2"><title>'+x.l+' · NG '+x.ng+' · '+bt("prod")+' '+x.prod+(x.rate!=null?' · '+fmtR(x.rate):'')+'</title></rect>';
+    if(i%step===0)s+='<text x="'+(pl+i*cw+cw/2).toFixed(1)+'" y="'+(H-pb+16)+'" text-anchor="middle" font-size="11" fill="#5B6474">'+x.l+'</text>'});
+  const P=bk.map((x,i)=>x.rate==null?null:[pl+i*cw+cw/2,y2(x.rate)]);let d="";P.forEach(p=>{if(p)d+=(d?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)});
+  if(d)s+='<path d="'+d+'" fill="none" stroke="#1F5BB5" stroke-width="2.2" stroke-linejoin="round"/>';
+  P.forEach((p,i)=>{if(p)s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.4" fill="#fff" stroke="#1F5BB5" stroke-width="2"><title>'+bk[i].l+' · '+fmtR(bk[i].rate)+'</title></circle>'});
+  return s+'</svg>'}
+function bzRenderSeg(){$("bzSegSum").textContent=bt("vSum");$("bzSegIn").textContent=bt("vIn");
+  $$("#bzSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S.bzv)));$("bzSumView").hidden=S.bzv!=="sum";$("bzInView").hidden=S.bzv!=="in"}
+$("bzSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;S.bzv=b.dataset.v;render();window.scrollTo(0,0)});
+function bzRenderSum(){const ko=lang==="ko";if(S.bzq)bzRangeSet(S.bzq);if(!S.bzf){bzRangeSet("30")}
+  const H=(id,k)=>{$(id).textContent=bt(k)};H("bzs_hCum","cum");H("bzs_hRng","rng");H("bzs_lFrom","rFromD");H("bzs_lTo","rToD");H("bzs_hMach","machT");H("bzs_hWork","workT");H("bzs_hDef","topDef");H("bzs_hPt","topPt");H("bzs_hWk","wk");H("bzs_hMon","month");
+  /* cumulative (all data) */
+  const all=bzAgg(S.brz);const ts=S.brz.map(r=>+r.ts).filter(x=>x>0);
+  bzCards($("bzsCum"),[[bt("recsN"),fmtN(all.n)],[bt("pcs"),fmtN(all.prod)],["NG",fmtN(all.ng),"ng"],[bt("ngRate"),fmtR(all.rate),"ng"],[bt("rw"),fmtN(all.rw)]]);
+  $("bzsCumSub").textContent=ts.length?(ko?dateStr(Math.min(...ts))+" ~ "+dateStr(Math.max(...ts)):bt("since")+" "+dateStr(Math.min(...ts))+" "+bt("to")+" "+dateStr(Math.max(...ts))):"";
+  /* range */
+  const ae=document.activeElement&&document.activeElement.id;if(ae!=="bzsFrom")$("bzsFrom").value=S.bzf;if(ae!=="bzsTo")$("bzsTo").value=S.bzt;
+  const q=$("bzsQuick");q.textContent="";[["7","d7"],["30","d30"],["90","d90"],["all","dAll"]].forEach(([v,k])=>{const b=el("button",null,bt(k));b.type="button";b.setAttribute("aria-pressed",String(S.bzq===v));b.addEventListener("click",()=>{bzRangeSet(v);render()});q.appendChild(b)});
+  const a=dayStart(S.bzf),b=dayStart(addDays(S.bzt,1)),len=b-a;const rows=bzIn(a,b),cur=bzAgg(rows),prev=bzAgg(bzIn(a-len,a));const nd=Math.round(len/864e5);
+  bzCards($("bzsKpi"),[[bt("recsN"),fmtN(cur.n)],[bt("pcs"),fmtN(cur.prod)],["NG",fmtN(cur.ng),"ng"],[bt("ngRate"),fmtR(cur.rate),"ng"],[bt("okRate"),cur.rate==null?"–":fmtR(100-cur.rate)]]);
+  const cm=bzCmp(cur,prev);const cb=$("bzsCmp");cb.className="bz-cmp "+cm.c;cb.textContent=bt("vsPrev")+" ("+nd+(ko?"일":" "+bt("days"))+"): "+cm.t;
+  /* trend */
+  const T=bzBuckets(S.bzf,S.bzt);$("bzs_hTrend").textContent=bt("trend")+" · "+(T.daily?bt("trDay"):bt("trWeek"));
+  $("bzsTrend").innerHTML=rows.length?bzTrendSvg(T.b,$("bzsTrend").clientWidth):'<div class="empty">'+bt("noData")+'</div>';
+  const lg=$("bzsLeg");lg.textContent="";if(rows.length){[["#E57373",bt("ngCnt")],["#1F5BB5",bt("ngRate")+" (%)"]].forEach(([c,l])=>{const s=el("span");const i=el("i");i.style.background=c;s.appendChild(i);s.appendChild(document.createTextNode(l));lg.appendChild(s)})}
+  /* top defects + points */
+  const dsum={},psum={};const ms=new Set(rows.map(r=>bzModelOf(r)));rows.forEach(r=>{const m=bzModelOf(r);bzOf(r).rows.forEach(x=>{if(x.ng>0){const dk=x.def?bzDefName(x.def):bt("noDef");dsum[dk]=(dsum[dk]||0)+x.ng;
+    if(x.pt){const pk=(ms.size>1?bzMLbl(m)+" ":"")+x.pt+(bzPN(m,x.pt)?" · "+bzPN(m,x.pt):"");psum[pk]=(psum[pk]||0)+x.ng}}})});
+  bzBars($("bzsDef"),Object.entries(dsum).sort((x,y)=>y[1]-x[1]).slice(0,5),cur.ng);bzBars($("bzsPt"),Object.entries(psum).sort((x,y)=>y[1]-x[1]).slice(0,7),cur.ng);
+  /* machines + inspectors */
+  const grp=f=>{const g={};rows.forEach(r=>{const k=f(r)||"–";(g[k]=g[k]||[]).push(r)});return Object.entries(g).map(([k,rs])=>[k,bzAgg(rs)])};
+  const rowOf=(k,o)=>[k,fmtN(o.n),fmtN(o.prod),{v:fmtN(o.ng),c:o.ng?"bz-ng":null},fmtR(o.rate)];const hd=[null,bt("recsN"),bt("prod"),"NG",bt("ngRate")];
+  const mg=grp(r=>"#"+String(r.mach||"?").replace(/^W/,"")).sort((x,y)=>y[1].ng-x[1].ng||y[1].prod-x[1].prod);
+  bzTable($("bzsMach"),[bt("mach")].concat(hd.slice(1)),mg.map(([k,o])=>rowOf(k,o)));
+  const wg=grp(r=>String(r.worker||"").trim()).sort((x,y)=>y[1].prod-x[1].prod||y[1].ng-x[1].ng);
+  bzTable($("bzsWork"),[bt("worker")].concat(hd.slice(1)),wg.slice(0,10).map(([k,o])=>rowOf(k,o)));
+  /* last 7 days vs previous 7 days (all data, ignores the range) */
+  const e7=dayStart(addDays(dateStr(Date.now()),1)),W1=bzAgg(bzIn(e7-7*864e5,e7)),W0=bzAgg(bzIn(e7-14*864e5,e7-7*864e5));
+  const dl=(x,y,lowGood)=>{if(x==null||y==null)return{v:"–"};if(y===0)return{v:x===0?"±0":"–"};const d=(x-y)/y*100;return{v:(d>0?"+":"")+d.toFixed(1)+"%",c:lowGood==null?null:(Math.abs(d)<0.05?null:((d<0)===lowGood?"good":"bad"))}};
+  bzTable($("bzsWk"),["",bt("last7"),bt("prev7"),bt("chgD")],[[bt("recsN"),fmtN(W1.n),fmtN(W0.n),dl(W1.n,W0.n)],[bt("prod"),fmtN(W1.prod),fmtN(W0.prod),dl(W1.prod,W0.prod)],["NG",fmtN(W1.ng),fmtN(W0.ng),dl(W1.ng,W0.ng,true)],[bt("ngRate"),fmtR(W1.rate),fmtR(W0.rate),dl(W1.rate,W0.rate,true)]]);
+  const wc=bzCmp(W1,W0);const wb=$("bzsWkCmp");wb.className="bz-cmp "+wc.c;wb.textContent=wc.t;
+  /* monthly totals, all data */
+  const mo={};S.brz.forEach(r=>{const k=dateStr(+r.ts).slice(0,7);(mo[k]=mo[k]||[]).push(r)});
+  const mk=Object.keys(mo).sort().reverse();bzTable($("bzsMon"),[bt("mon"),bt("recsN"),bt("prod"),"NG",bt("rw"),bt("ngRate")],
+    mk.map(k=>{const o=bzAgg(mo[k]);return[k,fmtN(o.n),fmtN(o.prod),{v:fmtN(o.ng),c:o.ng?"bz-ng":null},fmtN(o.rw),fmtR(o.rate)]}),mk.length?[bt("tot"),fmtN(all.n),fmtN(all.prod),fmtN(all.ng),fmtN(all.rw),fmtR(all.rate)]:null)}
+["bzsFrom","bzsTo"].forEach(id=>$(id).addEventListener("change",e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v))return;S.bzq="";try{localStorage.setItem("mapa-bz-rq","")}catch(x){}
+  if(id==="bzsFrom")S.bzf=v;else S.bzt=v;if(S.bzf>S.bzt){const t0=S.bzf;S.bzf=S.bzt;S.bzt=t0}render()}));
+{const q0=S.bzq;if(q0)bzRangeSet(q0);else{const today=dateStr(Date.now());S.bzf=addDays(today,-29);S.bzt=today}}
+const _bzRender2=renderBrz;renderBrz=function(){_bzRender2();bzRenderSeg();if(S.bzv==="sum")bzRenderSum()};
 
 Store.init(setRecords);
 })();
