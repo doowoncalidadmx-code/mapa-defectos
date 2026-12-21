@@ -362,6 +362,7 @@ td.good{color:#1B7F3B;font-weight:700}td.bad{color:#C62828;font-weight:700}
           <div class="bz-qk" id="bzsQuick"></div>
           <div class="bz-cards" id="bzsKpi"></div>
           <div class="bz-cmp" id="bzsCmp"></div>
+          <div class="row2" style="margin-top:10px"><span class="muted" id="bzsXInfo"></span><button type="button" class="primary" id="bzsXlsx"></button></div>
         </div>
         <div class="card"><h2 id="bzs_hTrend"></h2><div id="bzsTrend"></div><div class="bz-leg" id="bzsLeg"></div></div>
         <div class="bz-sgrid">
@@ -1134,7 +1135,8 @@ function xmlEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").r
 function colName(i){let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
 function sheetXml(data,widths){const rows=data.map((r,ri)=>'<row r="'+(ri+1)+'">'+r.map((v,ci)=>{const ref=colName(ci)+(ri+1);if(typeof v==="number")return '<c r="'+ref+'"'+(ri?"":' s="1"')+'><v>'+v+'</v></c>';return '<c r="'+ref+'" t="inlineStr"'+(ri?"":' s="1"')+'><is><t xml:space="preserve">'+xmlEsc(v)+'</t></is></c>'}).join("")+'</row>').join("");
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("")+'</cols><sheetData>'+rows+'</sheetData><autoFilter ref="A1:'+colName(data[0].length-1)+data.length+'"/></worksheet>'}
-function xlsxBlob(rows,A){const dt=dayTable(rows),at=alertTable(A),mt=matTables(filteredAllCls());const sheets=[{name:t("sheetName"),data:[HEAD].concat(tableRows(rows)),widths:WIDTHS},{name:t("sheetDay"),data:dt.data,widths:dt.widths},{name:t("sheetAlert"),data:at.data,widths:at.widths},{name:t("sheetMat"),data:mt.sum.data,widths:mt.sum.widths},{name:t("sheetMatD"),data:mt.det.data,widths:mt.det.widths}];
+function xlsxBlob(rows,A){const dt=dayTable(rows),at=alertTable(A),mt=matTables(filteredAllCls());const sheets=[{name:t("sheetName"),data:[HEAD].concat(tableRows(rows)),widths:WIDTHS},{name:t("sheetDay"),data:dt.data,widths:dt.widths},{name:t("sheetAlert"),data:at.data,widths:at.widths},{name:t("sheetMat"),data:mt.sum.data,widths:mt.sum.widths},{name:t("sheetMatD"),data:mt.det.data,widths:mt.det.widths}];return xlsxPack(sheets)}
+function xlsxPack(sheets){
   const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0A2FD0"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+xmlEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets><definedNames>'+sheets.map((s,i)=>'<definedName name="_xlnm._FilterDatabase" localSheetId="'+i+'" hidden="1">\''+xmlEsc(s.name)+'\'!$A$1:$'+colName(s.data[0].length-1)+'$'+s.data.length+'</definedName>').join("")+'</definedNames></workbook>';
   const files=[["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
@@ -1643,6 +1645,30 @@ function bzRenderSum(){const ko=lang==="ko";if(S.bzq)bzRangeSet(S.bzq);if(!S.bzf
   if(id==="bzsFrom")S.bzf=v;else S.bzt=v;if(S.bzf>S.bzt){const t0=S.bzf;S.bzf=S.bzt;S.bzt=t0}render()}));
 {const q0=S.bzq;if(q0)bzRangeSet(q0);else{const today=dateStr(Date.now());S.bzf=addDays(today,-29);S.bzt=today}}
 const _bzRender2=renderBrz;renderBrz=function(){_bzRender2();bzRenderSeg();if(S.bzv==="sum")bzRenderSum()};
+
+/* ===== v4.2: Brazing Excel export (selected period) ===== */
+Object.assign(BZT.es,{xlsx:"Descargar Excel",xInfo:"{n} registros del periodo",shRec:"Registros",shNg:"Detalle NG",shDay:"Por día",shMach:"Por máquina"});
+Object.assign(BZT.ko,{xlsx:"엑셀 다운로드",xInfo:"기간 내 {n}건",shRec:"기록",shNg:"NG 상세",shDay:"일자별",shMach:"호기별"});
+function bzXlsxSheets(rows){const ko=lang==="ko",H=(k,e)=>ko?k:e;const shN=id=>{const o=SHIFTS.find(x=>x.id===id);return o?L(o):(id||"")};
+  const rr=x=>x==null?"":Math.round(x*100)/100;rows=rows.slice().sort((a,b)=>+a.ts-+b.ts);
+  const rec=[[H("날짜","Fecha"),H("시간","Hora"),H("교대","Turno"),H("모델","Modelo"),H("호기","Máquina"),H("품번","No. parte"),H("작업자","Operador"),H("생산수량","Producción"),"NG",H("재작업","Retrabajo"),H("양품","OK"),H("불량률(%)","% NG"),H("불량 내역","Detalle NG"),H("메모","Nota")]];
+  const ng=[[H("날짜","Fecha"),H("시간","Hora"),H("교대","Turno"),H("모델","Modelo"),H("호기","Máquina"),H("품번","No. parte"),H("작업자","Operador"),H("포인트","Punto"),H("부위명","Nombre del punto"),H("불량 유형","Tipo de defecto"),"NG",H("해당 기록 생산수량","Producción del registro")]];
+  const day={},mach={};
+  rows.forEach(r=>{const v=bzOf(r),m=bzModelOf(r),d=dateStr(+r.ts),tm=timeStr(+r.ts),mc="#"+String(r.mach||"?").replace(/^W/,""),base=[d,tm,shN(r.shift),bzMLbl(m),mc,r.oper||"",r.worker||""];
+    const det=v.rows.filter(x=>x.ng>0).map(x=>[x.pt,x.def?bzDefName(x.def):""].filter(Boolean).join(" ")+" ×"+x.ng).join("; ");
+    rec.push(base.concat([v.prod,v.ng,v.rw,Math.max(0,v.prod-v.ng),v.prod?rr(v.ng/v.prod*100):"",det,r.note||""]));
+    v.rows.filter(x=>x.ng>0).forEach(x=>ng.push(base.concat([x.pt||"",x.pt?bzPN(m,x.pt):"",x.def?bzDefName(x.def):"",x.ng,v.prod])));
+    [[day,d],[mach,mc+" "+bzMLbl(m)]].forEach(([g,k])=>{const o=g[k]=g[k]||{n:0,prod:0,ng:0,rw:0};o.n++;o.prod+=v.prod;o.ng+=v.ng;o.rw+=v.rw})});
+  const sum=(g,h)=>{const ks=Object.keys(g).sort(),out=[[h,H("기록수","Registros"),H("생산수량","Producción"),"NG",H("재작업","Retrabajo"),H("불량률(%)","% NG")]];const T={n:0,prod:0,ng:0,rw:0};
+    ks.forEach(k=>{const o=g[k];out.push([k,o.n,o.prod,o.ng,o.rw,o.prod?rr(o.ng/o.prod*100):""]);T.n+=o.n;T.prod+=o.prod;T.ng+=o.ng;T.rw+=o.rw});
+    out.push([H("합계","Total"),T.n,T.prod,T.ng,T.rw,T.prod?rr(T.ng/T.prod*100):""]);return out};
+  return[{name:bt("shRec"),data:rec,widths:[11,7,8,10,9,16,16,11,7,9,9,10,40,30]},{name:bt("shNg"),data:ng,widths:[11,7,8,10,9,16,16,8,22,22,7,14]},
+    {name:bt("shDay"),data:sum(day,H("날짜","Fecha")),widths:[12,10,12,8,10,10]},{name:bt("shMach"),data:sum(mach,H("호기","Máquina")),widths:[18,10,12,8,10,10]}]}
+function bzXRows(){const a=dayStart(S.bzf),b=dayStart(addDays(S.bzt,1));return bzIn(a,b)}
+async function bzDoXlsx(){const rows=bzXRows();if(!rows.length){toast(t("none"));return}
+  try{await Store.saveFile("brazing_"+S.bzf.replace(/-/g,"")+"_"+S.bzt.replace(/-/g,"")+".xlsx",xlsxPack(bzXlsxSheets(rows)))}catch(e){toast(t("fileErr"))}}
+$("bzsXlsx").addEventListener("click",bzDoXlsx);
+const _bzRender3=renderBrz;renderBrz=function(){_bzRender3();if(S.bzv==="sum"&&S.bzf){$("bzsXlsx").textContent=bt("xlsx");$("bzsXInfo").textContent=bt("xInfo").replace("{n}",fmtN(bzXRows().length))}};
 
 /* ===== v4.1: registration date/time picker (Brazing + Registrar) ===== */
 Object.assign(T.es,{rdate:"Fecha y hora de registro",dToday:"Hoy",dYest:"Ayer",dWarn:"⚠ No es hoy: se guardará con fecha {d}"});
